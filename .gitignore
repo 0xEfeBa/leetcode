@@ -1,0 +1,40 @@
+# Environment Variables
+.env
+*.env
+.env.local
+.env.development
+.env.production
+
+# Application Properties with Secrets
+application.properties
+application-prod.properties
+application-local.properties
+secrets/
+
+# IDE Files
+.idea/
+.vscode/
+*.iml
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Build Directories
+target/
+build/
+node_modules/
+
+# Temporary Files
+*.tmp
+*.temp
+
+# Config Repository
+config-repo/
+
+# Config Server Resources (contains sensitive data)
+config-server/src/main/resources/application.properties
