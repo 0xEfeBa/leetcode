@@ -1,5 +1,6 @@
-package com.leetcode.app.judgeworker.entity;
+package com.leetcode.app.problemservice.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -11,38 +12,30 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "submissions")
+@Table(name = "code_templates")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
-public class Submission {
+public class CodeTemplate {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
-    private Long problemId;
-
-    @Column(nullable = false)
-    private Long userId;
-
-    @Column(columnDefinition = "TEXT", nullable = false)
-    private String code;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "problem_id", nullable = false)
+    @JsonBackReference
+    private Problem problem;
 
     @Column(nullable = false)
     private String language;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Status status;
+    @Column(name = "user_code_template", columnDefinition = "TEXT")
+    private String userCodeTemplate;
 
-    @Column(name = "execution_time_ms")
-    private long executionTime;
-
-    @Column(name = "memory_used_mb")
-    private long memoryUsage;
+    @Column(name = "driver_code_template", columnDefinition = "TEXT")
+    private String driverCodeTemplate;
 
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -51,12 +44,4 @@ public class Submission {
     @LastModifiedDate
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
-
-    public void setExecutionTime(long executionTime) {
-        this.executionTime = executionTime;
-    }
-
-    public void setMemoryUsage(long memoryUsage) {
-        this.memoryUsage = memoryUsage;
-    }
 }

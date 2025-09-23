@@ -1,13 +1,8 @@
 package com.leetcode.app.judgeworker.service;
 
 import com.leetcode.app.judgeworker.client.ProblemServiceClient;
-import com.leetcode.app.judgeworker.dto.KafkaResultMessage;
-import com.leetcode.app.judgeworker.dto.KafkaSubmissionMessageDto;
 import com.leetcode.app.judgeworker.dto.ProblemDetailDto;
 import com.leetcode.app.judgeworker.dto.TestCaseDto;
-import com.leetcode.app.judgeworker.entity.Status;
-import com.leetcode.app.judgeworker.entity.Submission;
-import com.leetcode.app.judgeworker.repository.SubmissionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -16,26 +11,30 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.NoSuchElementException;
 
+import com.leetcode.app.common.dto.KafkaResultMessage;
+import com.leetcode.app.common.dto.KafkaSubmissionMessage;
+import com.leetcode.app.common.dto.Status;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class JudgeService {
 
     private final SandboxManager sandboxManager;
-    private final SubmissionRepository submissionRepository;
     private final ProblemServiceClient problemServiceClient;
     private final KafkaTemplate<String, Object> kafkaTemplate;
 
     @Transactional
-    public void processEvaluation(KafkaSubmissionMessageDto message) {
+    public void processEvaluation(KafkaSubmissionMessage message) { // Updated parameter type
         log.info("Starting evaluation for submission ID: {}", message.getSubmissionId());
 
         try {
-            Submission submission = submissionRepository.findById(message.getSubmissionId())
-                    .orElseThrow(() -> new NoSuchElementException("Submission not found with ID: " + message.getSubmissionId()));
+            // Submission entity'si artık burada yönetilmiyor, doğrudan Kafka mesajından gelen ID kullanılıyor.
+            // submissionRepository.findById(message.getSubmissionId())
+            //         .orElseThrow(() -> new NoSuchElementException("Submission not found with ID: " + message.getSubmissionId()));
 
-            submission.setStatus(Status.RUNNING);
-            submissionRepository.save(submission);
+            // submission.setStatus(Status.RUNNING);
+            // submissionRepository.save(submission);
 
             log.info("Fetching problem details for problem ID: {}", message.getProblemId());
             ProblemDetailDto problemDetails = problemServiceClient.getProblemById(message.getProblemId());
@@ -104,12 +103,12 @@ public class JudgeService {
                 }
             }
 
-            submission.setStatus(finalStatus);
-            submission.setExecutionTime(maxTime);
-            submission.setMemoryUsage(maxMemory);
-            submissionRepository.save(submission);
+            // submission.setStatus(finalStatus);
+            // submission.setExecutionTime(maxTime);
+            // submission.setMemoryUsage(maxMemory);
+            // submissionRepository.save(submission);
 
-            sendResultToKafka(submission.getId(), finalStatus, null, maxTime, maxMemory, message.getContestId(), message.getProblemId(), message.getUserId());
+            sendResultToKafka(message.getSubmissionId(), finalStatus, null, maxTime, maxMemory, message.getContestId(), message.getProblemId(), message.getUserId());
 
         } catch (Exception e) {
             log.error("Error during evaluation for submission ID: {}. Error: {}", message.getSubmissionId(), e.getMessage());

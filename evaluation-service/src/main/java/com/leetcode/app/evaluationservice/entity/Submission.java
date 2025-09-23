@@ -10,6 +10,8 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
+import com.leetcode.app.common.dto.Status; // Updated import
+
 @Entity
 @Table(name = "submissions")
 @Data
@@ -45,4 +47,13 @@ public class Submission {
     @LastModifiedDate
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    @Column(name = "execution_time_ms")
+    private Long executionTimeMs;
+
+    @Column(name = "memory_used_mb")
+    private Long memoryUsedMb;
+
+    @Column(name = "error_message", columnDefinition = "TEXT")
+    private String errorMessage;
 }

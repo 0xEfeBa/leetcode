@@ -1,10 +1,10 @@
-package com.leetcode.app.judgeworker.dto;
+package com.leetcode.app.common.dto;
 
-import com.leetcode.app.judgeworker.entity.Status;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import com.leetcode.app.common.dto.Status; // Updated import
 
 @Data
 @Builder

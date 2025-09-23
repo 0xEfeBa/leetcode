@@ -1,9 +1,15 @@
 package com.leetcode.app.problemservice.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.leetcode.app.problemservice.dto.CodeTemplateDto;
 import com.leetcode.app.problemservice.dto.CreateProblemRequestDto;
+import com.leetcode.app.problemservice.dto.ProblemContentDto;
 import com.leetcode.app.problemservice.dto.ProblemDetailDto;
 import com.leetcode.app.problemservice.dto.ProblemSummaryDto;
 import com.leetcode.app.problemservice.dto.ProblemUpdateRequestDto;
+import com.leetcode.app.problemservice.dto.TestCaseDto;
+import com.leetcode.app.problemservice.entity.CodeTemplate;
 import com.leetcode.app.problemservice.entity.Problem;
 import com.leetcode.app.problemservice.entity.TestCase;
 import com.leetcode.app.problemservice.exception.ResourceNotFoundException;
@@ -15,20 +21,19 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
 @Service
 @RequiredArgsConstructor
 public class ProblemService {
 
     private final ProblemRepository problemRepository;
-    private final ProblemMapper problemMapper; // Mapper'ı enjekte ediyoruz
+    private final ProblemMapper problemMapper;
+    private final ObjectMapper objectMapper;
 
     @Transactional(readOnly = true)
     public Page<ProblemSummaryDto> getAllProblems(String difficulty, Pageable pageable) {
         Page<Problem> problemsPage;
         if (difficulty != null && !difficulty.isEmpty()) {
+            // Assuming Difficulty is an enum and you want to filter by its string representation
             problemsPage = problemRepository.findByDifficulty(difficulty, pageable);
         } else {
             problemsPage = problemRepository.findAll(pageable);
@@ -40,17 +45,26 @@ public class ProblemService {
     public ProblemDetailDto getProblemById(Long id) {
         Problem problem = problemRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Problem not found with id: " + id));
-        return problemMapper.toProblemDetailDto(problem); // Dönüşüm işini mapper'a devrediyoruz
+        return problemMapper.toProblemDetailDto(problem);
     }
 
     @Transactional
     public ProblemDetailDto createProblem(CreateProblemRequestDto createDto) {
         Problem problem = new Problem();
         problem.setTitle(createDto.getTitle());
-        problem.setDescription(createDto.getDescription());
         problem.setDifficulty(createDto.getDifficulty());
-        problem.setDefaultCode(createDto.getDefaultCode());
+        problem.setContent(convertContentToJson(createDto.getContent()));
 
+        // Map and add Code Templates
+        createDto.getCodeTemplates().forEach(templateDto -> {
+            CodeTemplate codeTemplate = new CodeTemplate();
+            codeTemplate.setLanguage(templateDto.getLanguage());
+            codeTemplate.setUserCodeTemplate(templateDto.getUserCodeTemplate());
+            codeTemplate.setDriverCodeTemplate(templateDto.getDriverCodeTemplate());
+            problem.addCodeTemplate(codeTemplate);
+        });
+
+        // Map and add Test Cases
         createDto.getTestCases().forEach(testCaseDto -> {
             TestCase testCase = new TestCase();
             testCase.setInput(testCaseDto.getInput());
@@ -59,7 +73,7 @@ public class ProblemService {
         });
 
         Problem savedProblem = problemRepository.save(problem);
-        return problemMapper.toProblemDetailDto(savedProblem); // Dönüşüm işini mapper'a devrediyoruz
+        return problemMapper.toProblemDetailDto(savedProblem);
     }
 
     @Transactional
@@ -68,12 +82,20 @@ public class ProblemService {
                 .orElseThrow(() -> new ResourceNotFoundException("Problem not found with id: " + id));
 
         existingProblem.setTitle(updateDto.getTitle());
-        existingProblem.setDescription(updateDto.getDescription());
         existingProblem.setDifficulty(updateDto.getDifficulty());
-        existingProblem.setDefaultCode(updateDto.getDefaultCode());
+        existingProblem.setContent(convertContentToJson(updateDto.getContent()));
 
-        // Handle test cases update
-        // Clear existing test cases and add new ones from DTO
+        // Clear and update code templates
+        existingProblem.getCodeTemplates().clear();
+        updateDto.getCodeTemplates().forEach(templateDto -> {
+            CodeTemplate codeTemplate = new CodeTemplate();
+            codeTemplate.setLanguage(templateDto.getLanguage());
+            codeTemplate.setUserCodeTemplate(templateDto.getUserCodeTemplate());
+            codeTemplate.setDriverCodeTemplate(templateDto.getDriverCodeTemplate());
+            existingProblem.addCodeTemplate(codeTemplate);
+        });
+
+        // Clear and update test cases
         existingProblem.getTestCases().clear();
         updateDto.getTestCases().forEach(testCaseDto -> {
             TestCase testCase = new TestCase();
@@ -84,5 +106,14 @@ public class ProblemService {
 
         Problem updatedProblem = problemRepository.save(existingProblem);
         return problemMapper.toProblemDetailDto(updatedProblem);
+    }
+
+    private String convertContentToJson(ProblemContentDto contentDto) {
+        try {
+            return objectMapper.writeValueAsString(contentDto);
+        } catch (JsonProcessingException e) {
+            // In a real application, this should be a more specific exception
+            throw new IllegalStateException("Failed to serialize problem content to JSON", e);
+        }
     }
 }

@@ -1,10 +1,8 @@
 package com.leetcode.app.evaluationservice.service;
 
 
-import com.leetcode.app.evaluationservice.dto.KafkaSubmissionMessage;
 import com.leetcode.app.evaluationservice.dto.SubmissionRequest;
 import com.leetcode.app.evaluationservice.dto.SubmissionResponse;
-import com.leetcode.app.evaluationservice.entity.Status;
 import com.leetcode.app.evaluationservice.entity.Submission;
 import com.leetcode.app.evaluationservice.repository.SubmissionRepository;
 import jakarta.transaction.Transactional;
@@ -13,6 +11,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
+
+import com.leetcode.app.common.dto.KafkaSubmissionMessage;
+import com.leetcode.app.common.dto.Status; // Updated import
 
 @Service
 

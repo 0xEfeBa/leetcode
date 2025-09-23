@@ -2,7 +2,9 @@ package com.leetcode.app.evaluationservice.controller;
 
 import com.leetcode.app.evaluationservice.dto.SubmissionRequest;
 import com.leetcode.app.evaluationservice.dto.SubmissionResponse;
+import com.leetcode.app.evaluationservice.dto.SubmissionDetailDto;
 import com.leetcode.app.evaluationservice.service.SubmissionOrchestratorService;
+import java.util.List;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -26,5 +28,17 @@ public class SubmissionController {
         // İsteğin başarıyla kabul edildiğini ve arka planda işleme alındığını
         // belirtmek için 202 Accepted durum kodunu dönüyoruz.
         return new ResponseEntity<>(response, HttpStatus.ACCEPTED);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<SubmissionDetailDto>> getAllSubmissions() {
+        List<SubmissionDetailDto> submissions = submissionOrchestratorService.getAllSubmissions();
+        return ResponseEntity.ok(submissions);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<SubmissionDetailDto> getSubmissionById(@PathVariable Long id) {
+        SubmissionDetailDto submission = submissionOrchestratorService.getSubmissionDetails(id);
+        return ResponseEntity.ok(submission);
     }
 }

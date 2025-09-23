@@ -24,6 +24,9 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 @Entity
 @Table(name = "problems")
 @Data
@@ -39,54 +42,36 @@ public class Problem {
     @Column(nullable= false)
     private String title;
    
-    @Column(columnDefinition = "TEXT")
-    private String description;
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private String content;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Difficulty difficulty;
-    
-    @Column(columnDefinition = "TEXT")
-    private String defaultCode;
-
-    @Column(columnDefinition = "TEXT")
-    private String userCodeTemplate;
-
-    @Column(columnDefinition = "TEXT")
-    private String driverCodeTemplate;
-
-    @Column(columnDefinition = "TEXT")
-    private String userCodeTemplatePython;
-
-    @Column(columnDefinition = "TEXT")
-    private String driverCodeTemplatePython;
-
-    @Column(columnDefinition = "TEXT")
-    private String userCodeTemplateCsharp;
-
-    @Column(columnDefinition = "TEXT")
-    private String driverCodeTemplateCsharp;
-
-    @Column(columnDefinition = "TEXT")
-    private String userCodeTemplateJavascript;
-
-    @Column(columnDefinition = "TEXT")
-    private String driverCodeTemplateJavascript;
 
     @OneToMany(mappedBy = "problem", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<TestCase> testCases = new ArrayList<>();
 
+    @OneToMany(mappedBy = "problem", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<CodeTemplate> codeTemplates = new ArrayList<>();
+
     @CreatedDate
-    @Column(name="created_at", nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @LastModifiedDate
-    @Column(name="updated_at", nullable = false)
+    @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    public void addTestCase(TestCase testcase){
-        testCases.add(testcase);
-        testcase.setProblem(this);
+    public void addTestCase(TestCase testCase) {
+        testCases.add(testCase);
+        testCase.setProblem(this);
+    }
+
+    public void addCodeTemplate(CodeTemplate codeTemplate) {
+        codeTemplates.add(codeTemplate);
+        codeTemplate.setProblem(this);
     }
 
 }

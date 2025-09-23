@@ -1,10 +1,11 @@
 package com.leetcode.app.evaluationservice.service;
 
-import com.leetcode.app.evaluationservice.dto.KafkaSubmissionMessage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
+
+import com.leetcode.app.common.dto.KafkaSubmissionMessage;
 
 @Service
 @RequiredArgsConstructor

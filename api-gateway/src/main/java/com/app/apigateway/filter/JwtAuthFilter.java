@@ -1,11 +1,11 @@
 package com.app.apigateway.filter;
 
+// import com.app.apigateway.config.JwtConfig; // Remove this import
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
-import jakarta.annotation.PostConstruct;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment; // Import Environment
 import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.filter.factory.AbstractGatewayFilterFactory;
 import org.springframework.http.HttpStatus;
@@ -22,19 +22,19 @@ import java.util.function.Predicate;
 @Component
 public class JwtAuthFilter extends AbstractGatewayFilterFactory<JwtAuthFilter.Config> {
 
-    @Value("${jwt.secret}")
-    private String secret;
+    // Remove JwtConfig injection
+    private final SecretKey secretKey; // Make final and initialize in constructor
 
-    private SecretKey secretKey;
-
-    @PostConstruct
-    public void init() {
+    // Modify constructor to inject Environment and initialize secretKey
+    public JwtAuthFilter(Environment env) { // Inject Environment
+        super(Config.class);
+        // Get secret directly from Environment
+        String secret = env.getProperty("jwt.secret");
+        if (secret == null) {
+            throw new IllegalArgumentException("JWT secret not found in environment properties.");
+        }
         byte[] keyBytes = Decoders.BASE64URL.decode(secret);
         this.secretKey = Keys.hmacShaKeyFor(keyBytes);
-    }
-
-    public JwtAuthFilter() {
-        super(Config.class);
     }
 
     @Override

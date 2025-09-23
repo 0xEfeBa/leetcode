@@ -1,4 +1,4 @@
-package com.app.evaluationservice;
+package com.leetcode.app.evaluationservice;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

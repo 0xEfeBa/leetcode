@@ -1,24 +1,20 @@
 package com.leetcode.app.problemservice.dto;
 
 import com.leetcode.app.problemservice.entity.Difficulty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class ProblemDetailDto {
     private Long id;
     private String title;
-    private String description;
+    private ProblemContentDto content;
     private Difficulty difficulty;
-    private String defaultCode;
-    private String userCodeTemplate;
-    private String driverCodeTemplate;
-    private String userCodeTemplatePython;
-    private String driverCodeTemplatePython;
-    private String userCodeTemplateCsharp;
-    private String driverCodeTemplateCsharp;
-    private String userCodeTemplateJavascript;
-    private String driverCodeTemplateJavascript;
+    private List<CodeTemplateDto> codeTemplates;
     private List<TestCaseDto> testCases;
 }

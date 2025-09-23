@@ -1,4 +1,4 @@
-package com.leetcode.app.judgeworker.entity;
+package com.leetcode.app.common.dto;
 
 public enum Status {
     PENDING,

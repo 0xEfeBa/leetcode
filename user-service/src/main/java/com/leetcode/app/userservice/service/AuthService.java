@@ -15,50 +15,46 @@ import io.jsonwebtoken.Claims;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
+import com.leetcode.app.userservice.dto.AuthResponse;
+import com.leetcode.app.userservice.security.JwtProvider;
+import io.jsonwebtoken.Claims; // Yeni import
+import java.util.Optional;
+
 @Service
 @RequiredArgsConstructor
 public class AuthService {
-    
-   private final GoogleTokenVerifier googleTokenVerifier;
-   private final UserRepository userRepository;
-   private final JwtProvider jwtProvider;
 
-   @Transactional
-   public AuthResponse handleGoogleCallback(GoogleTokenRequest tokenRequest)throws Exception{
+    private final UserRepository userRepository;
+    private final JwtProvider jwtProvider;
 
-      GoogleIdToken.Payload payload = googleTokenVerifier.verify(tokenRequest.getGoogleIdToken());
+    public AuthResponse processOAuth2PostLogin(String googleId, String email, String name, String pictureUrl) {
+        Optional<User> existingUser = userRepository.findByEmail(email);
+        User user;
+        if (existingUser.isPresent()) {
+            user = existingUser.get();
+            // Update user details if necessary
+            user.setGoogleId(googleId);
+            user.setName(name);
+            user.setPictureUrl(pictureUrl);
+        } else {
+            user = User.builder()
+                    .googleId(googleId)
+                    .email(email)
+                    .name(name)
+                    .pictureUrl(pictureUrl)
+                    .build();
+        }
+        userRepository.save(user);
+        return jwtProvider.generateTokens(user);
+    }
 
-      String googleId = payload.getSubject();
-      String email = payload.getEmail();
-      String name = (String) payload.get("name");
-      String pictureUrl = (String) payload.get("picture");
-
-
-      User user = userRepository.findByEmail(email)
-      .map(existingUser->{
-      existingUser.setName(name);
-      existingUser.setPictureUrl(pictureUrl);
-      return existingUser;
-   })
-   .orElseGet(()->{
-      User newUser = new User();
-      newUser.setGoogleId(googleId);
-      newUser.setEmail(email);
-      newUser.setName(name);
-      newUser.setPictureUrl(pictureUrl);
-      return userRepository.save(newUser);
-   });
-   return jwtProvider.generateTokens(user);
-   }
-
-   @Transactional
-   public AuthResponse refreshAccessToken(String refreshToken) {
+    public AuthResponse refreshTokens(String refreshToken) {
         Claims claims = jwtProvider.validateRefreshToken(refreshToken);
-        Long userId = Long.parseLong(claims.getSubject());
-
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
-
+        String userId = claims.getSubject();
+        
+        User user = userRepository.findById(Long.valueOf(userId))
+                                  .orElseThrow(() -> new IllegalArgumentException("User not found for refresh token"));
+        
         return jwtProvider.generateTokens(user);
     }
 }

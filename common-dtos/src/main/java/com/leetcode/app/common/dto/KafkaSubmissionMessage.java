@@ -1,4 +1,4 @@
-package com.leetcode.app.judgeworker.dto;
+package com.leetcode.app.common.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class KafkaSubmissionMessageDto {
+public class KafkaSubmissionMessage {
     private Long submissionId;
     private Long problemId;
     private String code;
